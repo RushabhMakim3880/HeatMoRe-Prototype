@@ -1,5 +1,0 @@
-[build]
-  # Empty command overrides any UI command
-  command = "echo 'Deploying HeatMoRe Prototype...'"
-  # Publish the root directory
-  publish = "."

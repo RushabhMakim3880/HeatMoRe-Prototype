@@ -1,7 +1,5 @@
 [build]
-  # Empty base directory means root of the repository
-  base = ""
-  # The dot (.) means publish the files from the base directory
+  # Empty command overrides any UI command
+  command = "echo 'Deploying HeatMoRe Prototype...'"
+  # Publish the root directory
   publish = "."
-  # Empty command means no build process is needed
-  command = ""

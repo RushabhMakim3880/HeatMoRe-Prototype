@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<link rel="icon" type="image/png" href="./favimage.png">
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>HeatMoRe | Alarm Monitoring</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .alarm-row-critical {
+            background-color: rgba(186, 26, 26, 0.04);
+        }
+        .alarm-row-critical:hover {
+            background-color: rgba(186, 26, 26, 0.08);
+        }
+        /* Custom scrollbar for high-density lists */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #c2c7d1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #727780;
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "surface-container": "#eceef0",
+                      "tertiary-fixed": "#ffdcc4",
+                      "primary-container": "#0f4c81",
+                      "on-tertiary-container": "#f9a767",
+                      "on-error": "#ffffff",
+                      "on-primary-fixed": "#001c37",
+                      "surface-dim": "#d8dadc",
+                      "surface-tint": "#2d6197",
+                      "surface-container-low": "#f2f4f6",
+                      "on-secondary-fixed": "#0d1c2e",
+                      "on-secondary": "#ffffff",
+                      "surface-container-high": "#e6e8ea",
+                      "on-tertiary-fixed": "#2f1400",
+                      "on-background": "#191c1e",
+                      "tertiary": "#532800",
+                      "on-secondary-fixed-variant": "#3a485b",
+                      "tertiary-container": "#743b00",
+                      "on-tertiary-fixed-variant": "#6f3800",
+                      "error-container": "#ffdad6",
+                      "on-surface-variant": "#42474f",
+                      "inverse-surface": "#2d3133",
+                      "inverse-on-surface": "#eff1f3",
+                      "on-surface": "#191c1e",
+                      "surface-container-highest": "#e0e3e5",
+                      "on-primary-container": "#8ebdf9",
+                      "primary-fixed": "#d2e4ff",
+                      "on-tertiary": "#ffffff",
+                      "on-primary": "#ffffff",
+                      "secondary": "#515f74",
+                      "surface": "#f7f9fb",
+                      "secondary-container": "#d5e3fc",
+                      "surface-variant": "#e0e3e5",
+                      "surface-bright": "#f7f9fb",
+                      "primary-fixed-dim": "#a0c9ff",
+                      "tertiary-fixed-dim": "#ffb780",
+                      "outline": "#727780",
+                      "on-secondary-container": "#57657a",
+                      "secondary-fixed": "#d5e3fc",
+                      "on-error-container": "#93000a",
+                      "outline-variant": "#c2c7d1",
+                      "surface-container-lowest": "#ffffff",
+                      "error": "#ba1a1a",
+                      "primary": "#00355f",
+                      "inverse-primary": "#a0c9ff",
+                      "on-primary-fixed-variant": "#07497d",
+                      "secondary-fixed-dim": "#b9c7df",
+                      "background": "#f7f9fb"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.125rem",
+                      "lg": "0.25rem",
+                      "xl": "0.5rem",
+                      "full": "0.75rem"
+              },
+              "spacing": {
+                      "base": "8px",
+                      "touch_target_min": "48px",
+                      "header_height": "72px",
+                      "card_gap": "24px",
+                      "sidebar_width": "260px",
+                      "container_padding": "32px"
+              },
+              "fontFamily": {
+                      "display-lg": ["IBM Plex Sans"],
+                      "headline-md": ["IBM Plex Sans"],
+                      "body-sm": ["IBM Plex Sans"],
+                      "data-point": ["IBM Plex Sans"],
+                      "body-lg": ["IBM Plex Sans"],
+                      "label-caps": ["IBM Plex Sans"]
+              },
+              "fontSize": {
+                      "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "600"}],
+                      "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                      "body-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                      "data-point": ["36px", {"lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "500"}],
+                      "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                      "label-caps": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "700"}]
+              }
+            },
+          },
+        }
+    </script>
+
+<style>
+    @keyframes pageFadeIn {
+        from { opacity: 0; transform: translateY(4px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    main {
+        animation: pageFadeIn 0.3s ease-out forwards;
+    }
+</style>
+</head>
+<body class="bg-background text-on-surface font-body-lg">
+<!-- TopNavBar -->
+<header class="fixed top-0 w-full h-header_height bg-surface dark:bg-surface text-primary dark:text-primary-fixed border-b border-outline-variant dark:border-outline flex justify-between items-center px-container_padding z-50">
+<div class="flex items-center gap-base">
+<a class="hover:opacity-80 transition-opacity" href="overview.html">
+<img src="./image.png" alt="HeatMoRe Logo" class="h-12 w-auto object-contain scale-110">
+</a>
+<div class="h-8 w-px bg-outline-variant mx-4"></div>
+<div class="flex flex-col">
+<span class="font-label-caps text-label-caps text-on-surface-variant">Global Monitor</span>
+<span class="font-body-sm text-body-sm font-bold">Plant Region: Sector 4</span>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<button class="w-touch_target_min h-touch_target_min rounded-full hover:bg-surface-container-high transition-colors active:opacity-80 flex items-center justify-center">
+<span class="material-symbols-outlined">sensors</span>
+</button>
+<button class="w-touch_target_min h-touch_target_min rounded-full hover:bg-surface-container-high transition-colors active:opacity-80 flex items-center justify-center relative">
+<span class="material-symbols-outlined">notifications</span>
+<span class="absolute top-2 right-2 w-2 h-2 bg-error rounded-full"></span>
+</button>
+<button class="flex items-center gap-2 px-3 py-1.5 rounded-full border border-outline-variant hover:bg-surface-container-high transition-colors">
+<span class="material-symbols-outlined">account_circle</span>
+<span class="font-body-sm font-medium">Operator A-12</span>
+</button>
+</div>
+</header>
+<!-- SideNavBar -->
+<aside class="fixed left-0 top-header_height bottom-0 w-sidebar_width bg-surface dark:bg-surface border-r border-outline-variant dark:border-outline flex flex-col p-base z-40 overflow-y-auto custom-scrollbar">
+<div class="mb-6 px-4 py-2 border-b border-outline-variant pb-6">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-primary-fixed flex items-center justify-center text-on-primary-fixed font-bold">PO</div>
+<div>
+<div class="font-label-caps text-label-caps text-on-surface-variant">Plant Operator</div>
+<div class="text-body-sm font-bold">Terminal A-12</div>
+</div>
+</div>
+</div>
+<nav class="flex-1 space-y-1">
+<a class="flex items-center gap-3 px-4 h-12 text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-low rounded-xl transition-all" href="overview.html">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="font-label-caps text-label-caps">Overview</span>
+</a>
+<a class="flex items-center gap-3 px-4 h-12 text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-low rounded-xl transition-all" href="live_monitor.html">
+<span class="material-symbols-outlined">monitor_heart</span>
+<span class="font-label-caps text-label-caps">Live Monitor</span>
+</a>
+<a class="flex items-center gap-3 px-4 h-12 text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-low rounded-xl transition-all" href="control.html">
+<span class="material-symbols-outlined">settings_remote</span>
+<span class="font-label-caps text-label-caps">Control</span>
+</a>
+<a class="flex items-center gap-3 px-4 h-12 text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-low rounded-xl transition-all" href="recipes.html">
+<span class="material-symbols-outlined">description</span>
+<span class="font-label-caps text-label-caps">Recipes</span>
+</a>
+<a class="flex items-center gap-3 px-4 h-12 text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-low rounded-xl transition-all" href="live_trend.html">
+<span class="material-symbols-outlined">show_chart</span>
+<span class="font-label-caps text-label-caps">Live Trend</span>
+</a>
+<a class="flex items-center gap-3 px-4 h-12 bg-secondary-container text-on-secondary-container dark:bg-secondary-fixed dark:text-on-secondary-fixed rounded-xl scale-95 transition-all" href="alarms.html">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">warning</span>
+<span class="font-label-caps text-label-caps">Alarms</span>
+</a>
+<a class="flex items-center gap-3 px-4 h-12 text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-low rounded-xl transition-all" href="history.html">
+<span class="material-symbols-outlined">history</span>
+<span class="font-label-caps text-label-caps">History</span>
+</a>
+<a class="flex items-center gap-3 px-4 h-12 text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-low rounded-xl transition-all" href="batch_summary.html">
+<span class="material-symbols-outlined">assignment</span>
+<span class="font-label-caps text-label-caps">Batch Summary</span>
+</a>
+</nav>
+<div class="pt-6 border-t border-outline-variant mt-4 space-y-1">
+<a class="flex items-center gap-3 px-4 h-12 text-on-surface-variant hover:bg-surface-container-low rounded-xl transition-all" href="#">
+<span class="material-symbols-outlined">settings</span>
+<span class="font-label-caps text-label-caps">System Settings</span>
+</a>
+<a class="flex items-center gap-3 px-4 h-12 text-error hover:bg-error-container/20 rounded-xl transition-all" href="#">
+<span class="material-symbols-outlined">logout</span>
+<span class="font-label-caps text-label-caps">Logout</span>
+</a>
+</div>
+</aside>
+<!-- Main Content -->
+<main class="ml-sidebar_width mt-header_height p-container_padding min-h-screen">
+<!-- Top Status Counters & Action -->
+<div class="grid grid-cols-12 gap-card_gap mb-card_gap">
+<div class="col-span-12 lg:col-span-9 grid grid-cols-1 md:grid-cols-3 gap-card_gap">
+<!-- Critical Counter -->
+<div class="bg-surface-container-lowest border border-outline-variant p-6 flex flex-col gap-2">
+<p class="font-label-caps text-label-caps text-error">ACTIVE CRITICAL</p>
+<div class="flex items-end justify-between">
+<span class="font-data-point text-data-point text-error">04</span>
+<span class="material-symbols-outlined text-error text-4xl" style="font-variation-settings: 'FILL' 1;">error</span>
+</div>
+</div>
+<!-- Warning Counter -->
+<div class="bg-surface-container-lowest border border-outline-variant p-6 flex flex-col gap-2">
+<p class="font-label-caps text-label-caps text-tertiary">ACTIVE WARNING</p>
+<div class="flex items-end justify-between">
+<span class="font-data-point text-data-point text-tertiary">12</span>
+<span class="material-symbols-outlined text-tertiary text-4xl" style="font-variation-settings: 'FILL' 1;">warning</span>
+</div>
+</div>
+<!-- Unacknowledged Counter -->
+<div class="bg-surface-container-lowest border border-outline-variant p-6 flex flex-col gap-2">
+<p class="font-label-caps text-label-caps text-on-surface-variant">TOTAL UNACKNOWLEDGED</p>
+<div class="flex items-end justify-between">
+<span class="font-data-point text-data-point text-primary">07</span>
+<span class="material-symbols-outlined text-primary text-4xl">notifications_active</span>
+</div>
+</div>
+</div>
+<div class="col-span-12 lg:col-span-3 flex flex-col justify-center">
+<button class="h-full min-h-touch_target_min w-full bg-primary text-on-primary font-bold flex items-center justify-center gap-3 rounded-lg hover:opacity-90 active:scale-[0.98] transition-all px-6">
+<span class="material-symbols-outlined">done_all</span>
+                    ACKNOWLEDGE ALL
+                </button>
+</div>
+</div>
+<!-- Alarms Table Container -->
+<div class="bg-surface-container-lowest border border-outline-variant">
+<!-- Table Header -->
+<div class="grid grid-cols-12 gap-4 px-6 py-4 border-b border-outline-variant bg-surface-container-low font-label-caps text-label-caps text-on-surface-variant">
+<div class="col-span-1">PRIORITY</div>
+<div class="col-span-2">TIME OCCURRED</div>
+<div class="col-span-2">SOURCE (FURNACE)</div>
+<div class="col-span-5">MESSAGE</div>
+<div class="col-span-2 text-right">STATUS</div>
+</div>
+<!-- Alarms List -->
+<div class="divide-y divide-outline-variant max-h-[calc(100vh-420px)] overflow-y-auto">
+<!-- Critical Alarm Row -->
+<div class="grid grid-cols-12 gap-4 px-6 py-4 items-center alarm-row-critical group transition-colors">
+<div class="col-span-1">
+<span class="bg-error-container text-on-error-container px-3 py-1 rounded text-[10px] font-bold">CRITICAL</span>
+</div>
+<div class="col-span-2 text-body-sm font-medium">2023-10-27 14:22:05</div>
+<div class="col-span-2 text-body-sm font-bold text-primary">FURNACE-A01</div>
+<div class="col-span-5 text-body-sm text-error font-semibold">Emergency Stop: Pressure Vessel Overlimit Threshold (850 PSI)</div>
+<div class="col-span-2 flex justify-end gap-3 items-center">
+<span class="text-[10px] font-bold text-error uppercase">Active</span>
+<button class="px-4 py-2 text-xs font-bold border border-error text-error hover:bg-error hover:text-white transition-all rounded">ACK</button>
+</div>
+</div>
+<!-- Warning Alarm Row -->
+<div class="grid grid-cols-12 gap-4 px-6 py-4 items-center hover:bg-surface-container-low group transition-colors">
+<div class="col-span-1">
+<span class="bg-tertiary-container text-on-tertiary-container px-3 py-1 rounded text-[10px] font-bold">WARNING</span>
+</div>
+<div class="col-span-2 text-body-sm">2023-10-27 14:18:12</div>
+<div class="col-span-2 text-body-sm font-bold text-primary">FURNACE-B12</div>
+<div class="col-span-5 text-body-sm">Thermocouple 4 deviation exceeds ±15°C margin</div>
+<div class="col-span-2 flex justify-end gap-3 items-center">
+<span class="text-[10px] font-bold text-tertiary uppercase">Active</span>
+<button class="px-4 py-2 text-xs font-bold border border-tertiary text-tertiary hover:bg-tertiary hover:text-white transition-all rounded">ACK</button>
+</div>
+</div>
+<!-- Info Alarm Row -->
+<div class="grid grid-cols-12 gap-4 px-6 py-4 items-center hover:bg-surface-container-low group transition-colors opacity-70">
+<div class="col-span-1">
+<span class="bg-secondary-container text-on-secondary-container px-3 py-1 rounded text-[10px] font-bold">INFO</span>
+</div>
+<div class="col-span-2 text-body-sm">2023-10-27 14:15:00</div>
+<div class="col-span-2 text-body-sm font-bold text-primary">SYS-CNTRL</div>
+<div class="col-span-5 text-body-sm">Daily backup completed successfully on Server-02</div>
+<div class="col-span-2 flex justify-end gap-3 items-center">
+<span class="text-[10px] font-bold text-secondary uppercase">Cleared</span>
+<span class="material-symbols-outlined text-secondary text-sm">check_circle</span>
+</div>
+</div>
+<!-- Another Critical Alarm Row -->
+<div class="grid grid-cols-12 gap-4 px-6 py-4 items-center alarm-row-critical group transition-colors">
+<div class="col-span-1">
+<span class="bg-error-container text-on-error-container px-3 py-1 rounded text-[10px] font-bold">CRITICAL</span>
+</div>
+<div class="col-span-2 text-body-sm font-medium">2023-10-27 14:12:44</div>
+<div class="col-span-2 text-body-sm font-bold text-primary">FURNACE-A03</div>
+<div class="col-span-5 text-body-sm text-error font-semibold">Cooling Fan Failure: Motor Temperature Critical</div>
+<div class="col-span-2 flex justify-end gap-3 items-center">
+<span class="text-[10px] font-bold text-error uppercase">Active</span>
+<button class="px-4 py-2 text-xs font-bold border border-error text-error hover:bg-error hover:text-white transition-all rounded">ACK</button>
+</div>
+</div>
+<!-- Repeatable mock data for density demonstration -->
+<div class="grid grid-cols-12 gap-4 px-6 py-4 items-center hover:bg-surface-container-low group transition-colors">
+<div class="col-span-1">
+<span class="bg-tertiary-container text-on-tertiary-container px-3 py-1 rounded text-[10px] font-bold">WARNING</span>
+</div>
+<div class="col-span-2 text-body-sm">2023-10-27 14:05:33</div>
+<div class="col-span-2 text-body-sm font-bold text-primary">FURNACE-C01</div>
+<div class="col-span-5 text-body-sm">Conveyor belt speed oscillation detected</div>
+<div class="col-span-2 flex justify-end gap-3 items-center">
+<span class="text-[10px] font-bold text-tertiary uppercase">Active</span>
+<button class="px-4 py-2 text-xs font-bold border border-tertiary text-tertiary hover:bg-tertiary hover:text-white transition-all rounded">ACK</button>
+</div>
+</div>
+<div class="grid grid-cols-12 gap-4 px-6 py-4 items-center hover:bg-surface-container-low group transition-colors">
+<div class="col-span-1">
+<span class="bg-tertiary-container text-on-tertiary-container px-3 py-1 rounded text-[10px] font-bold">WARNING</span>
+</div>
+<div class="col-span-2 text-body-sm">2023-10-27 14:01:10</div>
+<div class="col-span-2 text-body-sm font-bold text-primary">FURNACE-A01</div>
+<div class="col-span-5 text-body-sm">Argon flow rate below nominal (Low Level Warning)</div>
+<div class="col-span-2 flex justify-end gap-3 items-center">
+<span class="text-[10px] font-bold text-tertiary uppercase">Active</span>
+<button class="px-4 py-2 text-xs font-bold border border-tertiary text-tertiary hover:bg-tertiary hover:text-white transition-all rounded">ACK</button>
+</div>
+</div>
+<!-- Acknowledged but still active -->
+<div class="grid grid-cols-12 gap-4 px-6 py-4 items-center hover:bg-surface-container-low group transition-colors">
+<div class="col-span-1">
+<span class="bg-tertiary-container text-on-tertiary-container px-3 py-1 rounded text-[10px] font-bold">WARNING</span>
+</div>
+<div class="col-span-2 text-body-sm">2023-10-27 13:45:22</div>
+<div class="col-span-2 text-body-sm font-bold text-primary">FURNACE-B02</div>
+<div class="col-span-5 text-body-sm">Oxygen concentration variance detected</div>
+<div class="col-span-2 flex justify-end gap-3 items-center">
+<span class="text-[10px] font-bold text-on-surface-variant uppercase">Ack'd</span>
+<span class="material-symbols-outlined text-secondary text-sm">visibility</span>
+</div>
+</div>
+</div>
+<!-- Table Footer / Pagination or Info -->
+<div class="px-6 py-3 border-t border-outline-variant bg-surface-container flex justify-between items-center">
+<div class="text-xs text-on-surface-variant">Showing 1-15 of 124 alarms | Filtered: Active &amp; Recent</div>
+<div class="flex gap-2">
+<button class="w-8 h-8 flex items-center justify-center border border-outline text-outline hover:bg-white transition-colors">
+<span class="material-symbols-outlined text-sm">chevron_left</span>
+</button>
+<button class="w-8 h-8 flex items-center justify-center border border-outline text-outline hover:bg-white transition-colors">
+<span class="material-symbols-outlined text-sm">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Filters and Searching -->
+<div class="mt-card_gap flex flex-wrap gap-4 items-center">
+<div class="flex-1 min-w-[240px] relative">
+<span class="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant">search</span>
+<input class="w-full pl-10 pr-4 py-2 bg-white border border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary outline-none text-body-sm" placeholder="Search alarms by message or furnace code..." type="text"/>
+</div>
+<div class="flex gap-2">
+<button class="px-4 py-2 text-xs font-bold border border-outline-variant bg-white text-on-surface-variant flex items-center gap-2 hover:bg-surface-container-low">
+<span class="material-symbols-outlined text-sm">filter_alt</span> FILTER
+                </button>
+<button class="px-4 py-2 text-xs font-bold border border-outline-variant bg-white text-on-surface-variant flex items-center gap-2 hover:bg-surface-container-low">
+<span class="material-symbols-outlined text-sm">download</span> EXPORT CSV
+                </button>
+</div>
+</div>
+</main>
+<script>
+        // Micro-interaction for individual ACK buttons
+        document.querySelectorAll('button').forEach(btn => {
+            if (btn.innerText === 'ACK') {
+                btn.addEventListener('click', function() {
+                    const row = this.closest('.grid');
+                    row.style.opacity = '0.5';
+                    row.style.pointerEvents = 'none';
+                    this.innerHTML = '<span class="material-symbols-outlined text-xs">done</span>';
+                    this.classList.remove('border-error', 'text-error', 'border-tertiary', 'text-tertiary');
+                    this.classList.add('border-secondary', 'text-secondary');
+                    
+                    // Simulate system response
+                    setTimeout(() => {
+                        const statusSpan = row.querySelector('.col-span-2.flex span');
+                        if (statusSpan) statusSpan.innerText = "Ack'd";
+                    }, 300);
+                });
+            }
+        });
+
+        // Acknowledge All interaction
+        const ackAllBtn = document.querySelector('button.bg-primary');
+        ackAllBtn.addEventListener('click', () => {
+            if (confirm('Acknowledge all current unacknowledged alarms?')) {
+                const activeRows = document.querySelectorAll('.grid.group:not(.opacity-70)');
+                activeRows.forEach(row => {
+                    const ackBtn = row.querySelector('button');
+                    if (ackBtn && ackBtn.innerText === 'ACK') ackBtn.click();
+                });
+            }
+        });
+    </script>
+</body></html>

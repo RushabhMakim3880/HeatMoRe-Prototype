@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<link rel="icon" type="image/png" href="./favimage.png">
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>HeatMoRe | Furnace Control</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-container": "#eceef0",
+                        "tertiary-fixed": "#ffdcc4",
+                        "primary-container": "#0f4c81",
+                        "on-tertiary-container": "#f9a767",
+                        "on-error": "#ffffff",
+                        "on-primary-fixed": "#001c37",
+                        "surface-dim": "#d8dadc",
+                        "surface-tint": "#2d6197",
+                        "surface-container-low": "#f2f4f6",
+                        "on-secondary-fixed": "#0d1c2e",
+                        "on-secondary": "#ffffff",
+                        "surface-container-high": "#e6e8ea",
+                        "on-tertiary-fixed": "#2f1400",
+                        "on-background": "#191c1e",
+                        "tertiary": "#532800",
+                        "on-secondary-fixed-variant": "#3a485b",
+                        "tertiary-container": "#743b00",
+                        "on-tertiary-fixed-variant": "#6f3800",
+                        "error-container": "#ffdad6",
+                        "on-surface-variant": "#42474f",
+                        "inverse-surface": "#2d3133",
+                        "inverse-on-surface": "#eff1f3",
+                        "on-surface": "#191c1e",
+                        "surface-container-highest": "#e0e3e5",
+                        "on-primary-container": "#8ebdf9",
+                        "primary-fixed": "#d2e4ff",
+                        "on-tertiary": "#ffffff",
+                        "on-primary": "#ffffff",
+                        "secondary": "#515f74",
+                        "surface": "#f7f9fb",
+                        "secondary-container": "#d5e3fc",
+                        "surface-variant": "#e0e3e5",
+                        "surface-bright": "#f7f9fb",
+                        "primary-fixed-dim": "#a0c9ff",
+                        "tertiary-fixed-dim": "#ffb780",
+                        "outline": "#727780",
+                        "on-secondary-container": "#57657a",
+                        "secondary-fixed": "#d5e3fc",
+                        "on-error-container": "#93000a",
+                        "outline-variant": "#c2c7d1",
+                        "surface-container-lowest": "#ffffff",
+                        "error": "#ba1a1a",
+                        "primary": "#00355f",
+                        "inverse-primary": "#a0c9ff",
+                        "on-primary-fixed-variant": "#07497d",
+                        "secondary-fixed-dim": "#b9c7df",
+                        "background": "#f7f9fb",
+                        "status-success": "#1B5E20",
+                        "status-warning": "#E65100",
+                        "status-error": "#B71C1C",
+                        "status-success-bg": "#E8F5E9",
+                        "status-warning-bg": "#FFF3E0",
+                        "status-error-bg": "#FFEBEE"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "base": "8px",
+                        "touch_target_min": "48px",
+                        "header_height": "72px",
+                        "card_gap": "24px",
+                        "sidebar_width": "260px",
+                        "container_padding": "32px"
+                    },
+                    "fontFamily": {
+                        "display-lg": ["IBM Plex Sans"],
+                        "headline-md": ["IBM Plex Sans"],
+                        "body-sm": ["IBM Plex Sans"],
+                        "data-point": ["IBM Plex Sans"],
+                        "body-lg": ["IBM Plex Sans"],
+                        "label-caps": ["IBM Plex Sans"]
+                    },
+                    "fontSize": {
+                        "display-lg": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+                        "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+                        "data-point": ["36px", { "lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "500" }],
+                        "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
+                        "label-caps": ["12px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "700" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .active-glow-green { box-shadow: 0 0 20px rgba(27, 94, 32, 0.2); }
+        .active-glow-red { box-shadow: 0 0 20px rgba(183, 28, 28, 0.2); }
+        .active-glow-amber { box-shadow: 0 0 20px rgba(230, 81, 0, 0.2); }
+        
+        .interlock-pass { color: #1B5E20; }
+        .interlock-fail { color: #B71C1C; }
+        
+        body {
+            font-family: 'IBM Plex Sans', sans-serif;
+            background-color: #f7f9fb;
+        }
+
+        .control-panel-grid {
+            display: grid;
+            grid-template-columns: 1fr 320px;
+            gap: 24px;
+        }
+    </style>
+
+<style>
+    @keyframes pageFadeIn {
+        from { opacity: 0; transform: translateY(4px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    main {
+        animation: pageFadeIn 0.3s ease-out forwards;
+    }
+</style>
+</head>
+<body class="text-on-background">
+<!-- TopNavBar -->
+<header class="fixed top-0 w-full h-header_height bg-surface dark:bg-surface text-primary dark:text-primary-fixed border-b border-outline-variant dark:border-outline flex justify-between items-center px-container_padding z-50">
+<div class="flex items-center gap-base">
+<a class="hover:opacity-80 transition-opacity" href="overview.html">
+<img src="./image.png" alt="HeatMoRe Logo" class="h-12 w-auto object-contain scale-110">
+</a>
+<div class="h-8 w-px bg-outline-variant mx-4"></div>
+<div class="flex flex-col">
+<span class="font-label-caps text-label-caps text-on-surface-variant">Global Monitor</span>
+<span class="font-body-sm text-body-sm font-bold">Plant Region: Sector 4</span>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<button class="w-touch_target_min h-touch_target_min rounded-full hover:bg-surface-container-high transition-colors active:opacity-80 flex items-center justify-center">
+<span class="material-symbols-outlined">sensors</span>
+</button>
+<button class="w-touch_target_min h-touch_target_min rounded-full hover:bg-surface-container-high transition-colors active:opacity-80 flex items-center justify-center relative">
+<span class="material-symbols-outlined">notifications</span>
+<span class="absolute top-2 right-2 w-2 h-2 bg-error rounded-full"></span>
+</button>
+<button class="flex items-center gap-2 px-3 py-1.5 rounded-full border border-outline-variant hover:bg-surface-container-high transition-colors">
+<span class="material-symbols-outlined">account_circle</span>
+<span class="font-body-sm font-medium">Operator A-12</span>
+</button>
+</div>
+</header>
+<!-- SideNavBar -->
+<aside class="fixed left-0 top-header_height bottom-0 w-sidebar_width bg-surface dark:bg-surface border-r border-outline-variant dark:border-outline flex flex-col p-base z-40 overflow-y-auto custom-scrollbar">
+<div class="mb-6 px-4 py-2 border-b border-outline-variant pb-6">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-primary-fixed flex items-center justify-center text-on-primary-fixed font-bold">PO</div>
+<div>
+<div class="font-label-caps text-label-caps text-on-surface-variant">Plant Operator</div>
+<div class="text-body-sm font-bold">Terminal A-12</div>
+</div>
+</div>
+</div>
+<nav class="flex-1 space-y-1">
+<a class="flex items-center gap-3 px-4 h-12 text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-low rounded-xl transition-all" href="overview.html">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="font-label-caps text-label-caps">Overview</span>
+</a>
+<a class="flex items-center gap-3 px-4 h-12 text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-low rounded-xl transition-all" href="live_monitor.html">
+<span class="material-symbols-outlined">monitor_heart</span>
+<span class="font-label-caps text-label-caps">Live Monitor</span>
+</a>
+<a class="flex items-center gap-3 px-4 h-12 bg-secondary-container text-on-secondary-container dark:bg-secondary-fixed dark:text-on-secondary-fixed rounded-xl scale-95 transition-all" href="control.html">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">settings_remote</span>
+<span class="font-label-caps text-label-caps">Control</span>
+</a>
+<a class="flex items-center gap-3 px-4 h-12 text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-low rounded-xl transition-all" href="recipes.html">
+<span class="material-symbols-outlined">description</span>
+<span class="font-label-caps text-label-caps">Recipes</span>
+</a>
+<a class="flex items-center gap-3 px-4 h-12 text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-low rounded-xl transition-all" href="live_trend.html">
+<span class="material-symbols-outlined">show_chart</span>
+<span class="font-label-caps text-label-caps">Live Trend</span>
+</a>
+<a class="flex items-center gap-3 px-4 h-12 text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-low rounded-xl transition-all" href="alarms.html">
+<span class="material-symbols-outlined">warning</span>
+<span class="font-label-caps text-label-caps">Alarms</span>
+</a>
+<a class="flex items-center gap-3 px-4 h-12 text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-low rounded-xl transition-all" href="history.html">
+<span class="material-symbols-outlined">history</span>
+<span class="font-label-caps text-label-caps">History</span>
+</a>
+<a class="flex items-center gap-3 px-4 h-12 text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-low rounded-xl transition-all" href="batch_summary.html">
+<span class="material-symbols-outlined">assignment</span>
+<span class="font-label-caps text-label-caps">Batch Summary</span>
+</a>
+</nav>
+<div class="pt-6 border-t border-outline-variant mt-4 space-y-1">
+<a class="flex items-center gap-3 px-4 h-12 text-on-surface-variant hover:bg-surface-container-low rounded-xl transition-all" href="#">
+<span class="material-symbols-outlined">settings</span>
+<span class="font-label-caps text-label-caps">System Settings</span>
+</a>
+<a class="flex items-center gap-3 px-4 h-12 text-error hover:bg-error-container/20 rounded-xl transition-all" href="#">
+<span class="material-symbols-outlined">logout</span>
+<span class="font-label-caps text-label-caps">Logout</span>
+</a>
+</div>
+</aside>
+<!-- Main Content -->
+<main class="ml-sidebar_width mt-header_height min-h-screen p-[32px]">
+<div class="max-w-[1200px] mx-auto">
+<!-- Page Header -->
+<div class="mb-8 flex justify-between items-end">
+<div>
+<h1 class="font-display-lg text-[32px] text-primary mb-1">Furnace Control Interface</h1>
+<p class="font-body-lg text-on-surface-variant">Manual override and cycle execution for Unit A-102.</p>
+</div>
+<div class="bg-surface-container-highest px-4 py-2 rounded-lg flex items-center gap-3">
+<div class="w-3 h-3 bg-status-success rounded-full animate-pulse"></div>
+<span class="font-label-caps text-primary">SYSTEM READY</span>
+</div>
+</div>
+<div class="control-panel-grid">
+<!-- Center Control Actions -->
+<div class="flex flex-col gap-6">
+<!-- Recipe Selection Required -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-8 flex flex-col gap-6 transition-all" id="recipe-card">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary-container text-3xl">inventory_2</span>
+<h2 class="font-headline-md text-primary">Recipe Selection</h2>
+</div>
+<span class="font-label-caps text-on-surface-variant px-3 py-1 bg-surface-container rounded-full">ACTION REQUIRED</span>
+</div>
+<div class="grid grid-cols-2 gap-4">
+<button class="recipe-btn group border-2 border-outline-variant rounded-xl p-4 text-left hover:border-primary transition-all active:scale-95" onclick="selectRecipe('Standard Annealing')">
+<p class="font-label-caps text-on-surface-variant mb-1 group-hover:text-primary">01-ANN-STD</p>
+<p class="font-headline-md text-lg text-primary">Standard Annealing</p>
+<div class="mt-4 flex gap-4 text-xs font-medium text-on-surface-variant">
+<span>Duration: 4h 20m</span>
+<span>Target: 950°C</span>
+</div>
+</button>
+<button class="recipe-btn group border-2 border-outline-variant rounded-xl p-4 text-left hover:border-primary transition-all active:scale-95" onclick="selectRecipe('High Vac Temper')">
+<p class="font-label-caps text-on-surface-variant mb-1 group-hover:text-primary">04-TEMP-VAC</p>
+<p class="font-headline-md text-lg text-primary">High Vac Temper</p>
+<div class="mt-4 flex gap-4 text-xs font-medium text-on-surface-variant">
+<span>Duration: 2h 45m</span>
+<span>Target: 540°C</span>
+</div>
+</button>
+</div>
+<div class="hidden bg-primary-container/5 border border-primary p-4 rounded-lg flex items-center justify-between" id="selected-recipe-indicator">
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-primary text-3xl">check_circle</span>
+<div>
+<p class="font-label-caps text-primary text-[10px]">CURRENTLY LOADED</p>
+<p class="font-headline-md text-primary text-xl" id="loaded-recipe-name">--</p>
+</div>
+</div>
+<button class="text-primary font-bold text-sm hover:underline" onclick="resetRecipe()">Change</button>
+</div>
+</div>
+<!-- Main Execution Controls -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-8">
+<h2 class="font-headline-md text-primary mb-6">Cycle Execution</h2>
+<div class="grid grid-cols-2 gap-6">
+<!-- START CYCLE -->
+<button class="disabled:opacity-40 disabled:cursor-not-allowed group relative bg-status-success h-[140px] rounded-xl flex flex-col items-center justify-center gap-2 text-white active:scale-95 transition-all active-glow-green" disabled="" id="start-btn">
+<span class="material-symbols-outlined text-5xl" style="font-variation-settings: 'FILL' 1;">play_circle</span>
+<span class="font-headline-md text-xl tracking-wider">START CYCLE</span>
+<div class="absolute inset-0 bg-white opacity-0 group-active:opacity-10 rounded-xl transition-opacity"></div>
+</button>
+<!-- STOP -->
+<button class="group relative bg-status-error h-[140px] rounded-xl flex flex-col items-center justify-center gap-2 text-white active:scale-95 transition-all active-glow-red">
+<span class="material-symbols-outlined text-5xl" style="font-variation-settings: 'FILL' 1;">stop_circle</span>
+<span class="font-headline-md text-xl tracking-wider">STOP</span>
+<div class="absolute inset-0 bg-white opacity-0 group-active:opacity-10 rounded-xl transition-opacity"></div>
+</button>
+<!-- HOLD -->
+<button class="group relative border-2 border-status-warning bg-status-warning-bg h-[100px] rounded-xl flex flex-col items-center justify-center gap-1 text-status-warning active:scale-95 transition-all active-glow-amber">
+<span class="material-symbols-outlined text-3xl">pause_circle</span>
+<span class="font-label-caps text-lg">HOLD CYCLE</span>
+</button>
+<!-- RESET ALARMS -->
+<button class="group relative border-2 border-primary bg-surface-container-lowest h-[100px] rounded-xl flex flex-col items-center justify-center gap-1 text-primary active:scale-95 transition-all">
+<span class="material-symbols-outlined text-3xl">notification_important</span>
+<span class="font-label-caps text-lg">RESET ALARMS</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Right Sidebar: Checklist & Safety -->
+<div class="flex flex-col gap-6">
+<!-- Interlock Status -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6">
+<div class="flex items-center gap-2 mb-6">
+<span class="material-symbols-outlined text-primary">security</span>
+<h2 class="font-label-caps text-primary text-sm">PRE-START INTERLOCKS</h2>
+</div>
+<div class="flex flex-col gap-4">
+<div class="flex items-center justify-between p-3 bg-surface-container rounded-lg">
+<span class="font-body-sm text-on-surface font-medium">Door Closed &amp; Locked</span>
+<span class="material-symbols-outlined interlock-pass">check_circle</span>
+</div>
+<div class="flex items-center justify-between p-3 bg-surface-container rounded-lg">
+<span class="font-body-sm text-on-surface font-medium">Cooling Water Flow</span>
+<span class="material-symbols-outlined interlock-pass">check_circle</span>
+</div>
+<div class="flex items-center justify-between p-3 bg-surface-container rounded-lg">
+<span class="font-body-sm text-on-surface font-medium">Gas Pressure OK</span>
+<span class="material-symbols-outlined interlock-pass">check_circle</span>
+</div>
+<div class="flex items-center justify-between p-3 bg-surface-container rounded-lg">
+<span class="font-body-sm text-on-surface font-medium">Emergency Stop Clear</span>
+<span class="material-symbols-outlined interlock-pass">check_circle</span>
+</div>
+<div class="flex items-center justify-between p-3 bg-surface-container-high border-2 border-error-container rounded-lg animate-pulse">
+<span class="font-body-sm text-on-surface font-medium">Recipe Loaded</span>
+<span class="material-symbols-outlined interlock-fail" id="recipe-check-icon">cancel</span>
+</div>
+</div>
+<div class="mt-8 pt-6 border-t border-outline-variant text-center">
+<p class="font-body-sm text-on-surface-variant italic leading-relaxed">
+                                Ensure all interlock checks are green before initiating cycle. Personal protective equipment (PPE) is mandatory.
+                            </p>
+</div>
+</div>
+<!-- Live Visualization Area -->
+<div class="bg-primary-container rounded-xl overflow-hidden h-[300px] relative border border-outline">
+<!-- Abstract Furnace Visual Placeholder -->
+<div class="absolute inset-0 flex flex-col items-center justify-center bg-primary/20">
+<div class="relative">
+<!-- Core Visualization Element -->
+<div class="w-32 h-40 border-4 border-white/20 rounded-t-3xl rounded-b-lg flex items-end p-2">
+<div class="w-full bg-gradient-to-t from-orange-500 to-red-600 transition-all duration-1000" id="visual-temp-fill" style="height: 65%;"></div>
+</div>
+<!-- Heat glow -->
+<div class="absolute -inset-8 bg-orange-500/10 blur-2xl rounded-full"></div>
+</div>
+<div class="mt-4 text-center">
+<p class="font-label-caps text-white/60">CHAMBER VIEW</p>
+<p class="font-headline-md text-white text-base">UNIT STATUS: IDLE</p>
+</div>
+</div>
+<!-- Animation Tag as requested for high-end UI -->
+<div class="absolute top-4 right-4 bg-black/30 px-2 py-1 rounded backdrop-blur-sm">
+<span class="text-[10px] text-white/80 font-bold uppercase tracking-widest">LIVE SENSOR FEED</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Bottom Disclaimer/Status -->
+<div class="mt-8 flex items-center justify-between px-2">
+<div class="flex items-center gap-4 text-on-surface-variant">
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-sm">schedule</span>
+<span class="font-label-caps text-[10px]">UPTIME: 142h 12m</span>
+</div>
+<div class="w-1 h-1 bg-outline rounded-full"></div>
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-sm">history_edu</span>
+<span class="font-label-caps text-[10px]">LOGGED AS: J. SMITH (SENIOR OP)</span>
+</div>
+</div>
+<button class="flex items-center gap-2 text-primary font-bold hover:bg-surface-container-high px-4 py-2 rounded-lg transition-colors">
+<span class="material-symbols-outlined">help</span>
+<span class="font-label-caps">PROCEDURAL HELP</span>
+</button>
+</div>
+</div>
+</main>
+<script>
+        function selectRecipe(name) {
+            // UI state change
+            const indicator = document.getElementById('selected-recipe-indicator');
+            const recipeNameDisplay = document.getElementById('loaded-recipe-name');
+            const recipeBtns = document.querySelectorAll('.recipe-btn');
+            const startBtn = document.getElementById('start-btn');
+            const checkIcon = document.getElementById('recipe-check-icon');
+            const checkContainer = checkIcon.parentElement;
+
+            recipeNameDisplay.innerText = name;
+            indicator.classList.remove('hidden');
+            
+            // Highlight selected button
+            recipeBtns.forEach(btn => {
+                if (btn.innerText.includes(name)) {
+                    btn.classList.add('border-primary', 'bg-primary-container/5');
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+
+            // Update interlock
+            checkIcon.innerText = 'check_circle';
+            checkIcon.classList.remove('interlock-fail');
+            checkIcon.classList.add('interlock-pass');
+            checkContainer.classList.remove('animate-pulse', 'border-error-container');
+            
+            // Enable Start Button
+            startBtn.disabled = false;
+        }
+
+        function resetRecipe() {
+            const indicator = document.getElementById('selected-recipe-indicator');
+            const recipeBtns = document.querySelectorAll('.recipe-btn');
+            const startBtn = document.getElementById('start-btn');
+            const checkIcon = document.getElementById('recipe-check-icon');
+            const checkContainer = checkIcon.parentElement;
+
+            indicator.classList.add('hidden');
+            recipeBtns.forEach(btn => {
+                btn.classList.remove('border-primary', 'bg-primary-container/5', 'opacity-50');
+            });
+
+            checkIcon.innerText = 'cancel';
+            checkIcon.classList.add('interlock-fail');
+            checkIcon.classList.remove('interlock-pass');
+            checkContainer.classList.add('animate-pulse', 'border-error-container');
+
+            startBtn.disabled = true;
+        }
+
+        // Micro-interaction for temperature visual
+        setInterval(() => {
+            const fill = document.getElementById('visual-temp-fill');
+            const randomHeight = 60 + (Math.random() * 10);
+            fill.style.height = randomHeight + '%';
+        }, 3000);
+    </script>
+</body></html>
